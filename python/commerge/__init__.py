@@ -1,5 +1,5 @@
 """Commerge: communication-efficient multi-robot map merging (LiDAR, radar, sonar, any place descriptor)."""
-__version__ = "2.1.0"
+__version__ = "2.2.0"
 
 from .selection import STEPS, Selection, cosine_affinity, enhance_affinity, extract_regions, select  # noqa: E402,F401
 from .session import Session, read_pcd, write_pcd  # noqa: E402,F401

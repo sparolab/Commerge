@@ -20,7 +20,7 @@
 
 namespace commerge {
 
-inline constexpr const char* kVersion = "2.1.0";
+inline constexpr const char* kVersion = "2.2.0";
 
 using Matrix = Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic, Eigen::RowMajor>;
 using Pose = Eigen::Matrix4d;

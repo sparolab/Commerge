@@ -29,6 +29,7 @@ dependencies = ["numpy", "scipy>=1.9", "matplotlib", "kiss-matcher>=1.0.2; pytho
 gurobi = ["gurobipy"]          # the paper's solver; needs a Gurobi license
 solid = ["solid-descriptor"]   # SOLiD descriptors in Python
 compare = ["scikit-learn"]     # K-means of the AutoMerge baseline (SciPy fallback otherwise)
+pp = ["gtsam", "gurobipy"]     # commergepp (Commerge++ online): anchor pose graph + MEWC
 
 [project.scripts]
 commerge = "commerge.cli:main"
@@ -43,7 +44,7 @@ Issues = "https://github.com/sparolab/Commerge/issues"
 
 [tool.setuptools]
 package-dir = { "" = "python" }
-packages = ["commerge", "commerge.baselines"]
+packages = ["commerge", "commerge.baselines", "commergepp"]
 
 [tool.setuptools.dynamic]
 version = { attr = "commerge.__version__" }

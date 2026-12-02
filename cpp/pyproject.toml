@@ -4,7 +4,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "commerge-cpp"
-version = "2.1.0"
+version = "2.2.0"
 description = "C++ core of Commerge (IJRR 2026): communication-efficient multi-robot map merging, with Python bindings"
 readme = "README.md"
 requires-python = ">=3.9"

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(commerge VERSION 2.1.0 LANGUAGES CXX)
+project(commerge VERSION 2.2.0 LANGUAGES CXX)
 
 # Options
 option(COMMERGE_WITH_GUROBI "Use Gurobi when found (GUROBI_HOME or /opt/gurobi*)" ON)

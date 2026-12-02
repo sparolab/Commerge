@@ -32,6 +32,9 @@
 
 ______________________________________________________________________
 
+> [!IMPORTANT]
+> **[Commerge++ is now alive!](python/commergepp)** :rocket: Online Commerge with scaled covariances and an anchor pose graph.
+
 Robots that map on their own must exchange scans to merge their maps, and over a weak link that exchange is the bottleneck. Commerge picks the few scans that carry the overlap and sends only those, in three steps:
 
 - :robot: **Before the steps, each robot runs its own SLAM with [SOLiD](https://github.com/sparolab/SOLiD)**: keyframe scans, poses and SOLiD descriptors, saved as a session.
