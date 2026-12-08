@@ -33,7 +33,7 @@
 ______________________________________________________________________
 
 > [!IMPORTANT]
-> **[Commerge++ is now alive!](https://github.com/sparolab/Commerge/tree/commergepp)** :rocket: Online Commerge with scaled covariances and an anchor pose graph. It lives on the [`commergepp` branch](https://github.com/sparolab/Commerge/tree/commergepp) (`pip install "commergepp[gurobi] @ git+https://github.com/sparolab/Commerge.git@commergepp"`, or `[highs]` without a Gurobi licence). Version 2.2.0 on PyPI still ships it as `commerge[pp]`.
+> **Commerge++ is now alive on the [`commergepp` branch](https://github.com/sparolab/Commerge/tree/commergepp)!** :rocket:
 
 Robots that map on their own must exchange scans to merge their maps, and over a weak link that exchange is the bottleneck. Commerge picks the few scans that carry the overlap and sends only those, in three steps:
 
