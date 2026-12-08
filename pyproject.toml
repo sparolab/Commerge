@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "commergepp"
+dynamic = ["version"]
+description = "Commerge++: online multi-robot map merging with scaled covariances and an anchor pose graph"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "BSD-3-Clause" }
+authors = [{ name = "Hogyun Kim", email = "hg.kim@inha.edu" }]
+keywords = ["map merging", "multi-robot", "multi-robot slam", "pose graph", "maximum clique", "gurobi", "highs", "robotics"]
+classifiers = [
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: BSD License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = ["numpy", "scipy>=1.9", "gtsam"]
+
+[project.optional-dependencies]
+gurobi = ["gurobipy"]       # commerge.solver: gurobi (default, the paper's); needs a Gurobi licence
+highs = ["highspy"]         # commerge.solver: highs; the solve uses SciPy's bundled HiGHS (scipy.optimize.milp),
+                            # highspy is only the standalone HiGHS for users who want it
+test = ["pytest"]
+
+[project.urls]
+Homepage = "https://github.com/sparolab/Commerge/tree/commergepp"
+Commerge = "https://github.com/sparolab/Commerge"
+Paper = "https://arxiv.org/abs/2606.25386"
+
+[tool.setuptools]
+package-dir = { "" = "python" }
+packages = ["commergepp"]
+
+[tool.setuptools.dynamic]
+version = { attr = "commergepp.__version__" }
