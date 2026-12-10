@@ -141,17 +141,15 @@ ______________________________________________________________________
 
 ## :rainbow: Heterogeneous LiDARs with InLiER
 
-Three robots from three [HeLiPR](https://sites.google.com/view/heliprdataset) Roundabout sessions, each with its own LiDAR: an Ouster (robot A, the map frame), an Aeva (B) and an Avia (C). The affinity is [InLiER](https://github.com/LTU-RAI/InLiER)'s verified keypoint inlier ratio, and the maps are merged from the selected pairs alone with `--registration pairs`.
+Three robots from three [HeLiPR](https://sites.google.com/view/heliprdataset) Roundabout sessions, each with its own LiDAR: Ouster (robot A, the map frame), Aeva (B) and Avia (C). With InLiER's verified keypoint inlier ratio as the affinity and `--registration pairs`, B lands 0.78 m and C 0.35 m from ground truth (0.10° / 0.03°) from about 5 % of the keyframes, exchanged as poses only (25–30 KB). Commands: **[tools/demo/inlier](tools/demo/inlier)**.
 
 <p align="center"><img src="tools/demo/inlier/demo.gif" alt="Commerge on HeLiPR Roundabout with InLiER and three LiDARs: robot B (Aeva, Roundabout02) merges into robot A's map (Ouster, Roundabout01), then robot C (Avia, Roundabout03) joins; each pass shows the InLiER affinity, steps (A)-(C) and the few keyframes exchanged" width="95%" /></p>
-
-B (Aeva) lands 0.78 m and C (Avia) 0.35 m from ground truth on average (rotation 0.10° / 0.03°), each from about 5 % of the keyframes (5.1 % / 4.0 %), exchanged as poses only (25–30 KB). Commands and details: **[tools/demo/inlier](tools/demo/inlier)**.
 
 ______________________________________________________________________
 
 ## :bulb: Tips: any sensor, any descriptor
 
-Commerge never looks at the sensor. It needs, per robot, keyframe poses and one place descriptor per keyframe; the two robots' descriptors give an affinity (`--affinity`, any `(N_A, N_B)` `.npy`, higher = more similar), and steps (A), (B), (C) run on it unchanged. Without point clouds, `--registration pairs` merges the maps from the selected pairs alone: they are the same places, so B's keyframe positions are fitted onto A's (yaw and translation). So if your sensor has a place-recognition descriptor, Commerge merges its maps: **thermal** across day and night, **radar** through rain and fog, **sonar** under water, a **camera**...
+Commerge never looks at the sensor: it needs only keyframe poses and one place descriptor per keyframe. Any `(N_A, N_B)` affinity (`--affinity`, higher = more similar) runs steps (A)–(C) unchanged, and without point clouds `--registration pairs` merges the maps from the selected pairs alone (yaw and translation). So any sensor with a place-recognition descriptor works: **thermal** across day and night, **radar** through rain and fog, **sonar** under water, a **camera**...
 
 ```python
 import numpy as np
@@ -164,11 +162,9 @@ commerge robot_a robot_b --affinity affinity.npy --threshold T --min-area N --re
     --out merged/                              # robot_*: odom_poses.txt (KITTI format), one row per keyframe
 ```
 
-Five demos split real data into two robots, move robot B into its own frame and let Commerge find it back, with maps drawn from each sensor's own points (no LiDAR). Results, how to pick `--threshold` / `--min-area`, and the commands: **[tools/demo](tools/demo)**.
+Five demos split real data into two robots, move robot B into its own frame and let Commerge find it back, with maps drawn from each sensor's own points. Each sensor's GIF, commands and result: [4D radar](tools/demo/4dradar) · [radar](tools/demo/radar) · [sonar](tools/demo/sonar) · [thermal](tools/demo/thermal) · [camera](tools/demo/camera) · [three different LiDARs](tools/demo/inlier); how to pick `--threshold` / `--min-area`: **[tools/demo](tools/demo)**.
 
 <p align="center"><img src="https://raw.githubusercontent.com/sparolab/Commerge/main/assets/demos/any_sensor.gif" alt="Commerge on five sensors in turn: 4D radar (SOLiD, SNAIL-Radar), spinning radar (RadLoc, MulRan), imaging sonar (Sonar Context, Aracati 2017), thermal camera (AnyThermal, ViViD++ day vs night) and camera (MegaLoc, KITTI 00); each map is drawn from that sensor's own points, and the robots exchange a few keyframes and merge" width="95%" /></p>
-
-Each sensor on its own, with its GIF, commands and result: [4D radar](tools/demo/4dradar) · [radar](tools/demo/radar) · [sonar](tools/demo/sonar) · [thermal](tools/demo/thermal) · [camera](tools/demo/camera) · [three different LiDARs](tools/demo/inlier).
 
 ______________________________________________________________________
 
