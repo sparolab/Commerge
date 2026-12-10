@@ -85,6 +85,22 @@ class Server(OnlineMerger):
         ...
 ```
 
+### With InLiER++
+
+`commergepp.inlier` is the back end for [InLiER++](https://github.com/LTU-RAI/InLiERpp)'s robots. It reads their uplink payloads (PROTOCOL v1), scores the affinity with InLiER, and registers each region with InLiER plus ICP. Install it with `pip install "commergepp[inlier,highs]"` (InLiER >= 1.2.1).
+
+```python
+from commergepp.inlier import Server, load
+
+cfg = load("run.yaml", sensor="Aeva")   # the run's YAML: commergepp, inlierpp.inlier, inlierpp.descriptor.r, uplink
+srv = Server("ab", cfg)                 # each robot's stream key must equal cfg.key
+srv.receive("a", payload)               # one keyframe payload, in the robot's order
+srv.step()
+srv.finish()
+```
+
+It supports `select: commerge` with `affinity` set to `beam`, `beam_shortlist` or `ratio`. On the same payloads it gives the same result, bit for bit, as inlierpp-stage1's server (b2fb9e4).
+
 ## :gear: Settings
 
 `CommergeppConfig` has four sections: `join`, `verify`, `commerge` and `backend`. The ones that matter most:
@@ -109,6 +125,7 @@ class Server(OnlineMerger):
 | `graph` | `MultiGraph`, `AnchoredBetween` (anchor pose graph) |
 | `merger` | `OnlineMerger` |
 | `config` | `CommergeppConfig` |
+| `inlier` | InLiER++'s uplink: `Server`, `load`, the PROTOCOL v1 reader (`[inlier]` extra) |
 
 ## Citation
 
