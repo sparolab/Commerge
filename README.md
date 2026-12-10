@@ -34,7 +34,7 @@ ______________________________________________________________________
 
 > **:newspaper: News**
 > - **[2026-12-10]** **Heterogeneous LiDARs are now supported!** Commerge merges maps across different LiDARs (Ouster, Aeva, Avia) with [InLiER](https://github.com/LTU-RAI/InLiER): see [below](#rainbow-heterogeneous-lidars-with-inlier) and **[tools/demo/inlier](tools/demo/inlier)**.
-> - **Commerge++ is now alive on the [`commergepp`](https://github.com/sparolab/Commerge/tree/commergepp) branch!** :rocket:
+> - **[2026-12-08]** **Commerge++ is now alive on the [`commergepp`](https://github.com/sparolab/Commerge/tree/commergepp) branch!** :rocket:
 
 Robots that map on their own must exchange scans to merge their maps, and over a weak link that exchange is the bottleneck. Commerge picks the few scans that carry the overlap and sends only those, in three steps:
 
