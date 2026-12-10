@@ -121,24 +121,6 @@ commerge $HOME/robot_a $HOME/robot_b --threshold 0.96 --min-area 2000 --out merg
 
 All outputs, options and the Python API: [docs/GUIDE.md](https://github.com/sparolab/Commerge/blob/main/docs/GUIDE.md).
 
-## :bar_chart: Compare
-
-`commerge-compare` runs Commerge, its ablations and AutoMerge on the same sessions. On KITTI 00 split into two robots, Commerge sends **31 of 2,712 scans (4.6 MB)** and merges the maps within **0.35 m**; AutoMerge's region sends 156 scans and merges within 1.05 m. Details and the ablations: [docs/GUIDE.md](https://github.com/sparolab/Commerge/blob/main/docs/GUIDE.md#compare-commerge-compare).
-
-______________________________________________________________________
-
-## :robot: Run with your agent
-
-Open [Claude Code](https://claude.com/claude-code) or [Codex](https://openai.com/codex/) in an empty folder and paste:
-
-```text
-Clone https://github.com/sparolab/Commerge, read its AGENTS.md, and follow it to install Commerge and merge KITTI 00 split into two robots on this machine. Ask me what you need along the way.
-```
-
-The agent follows [`AGENTS.md`](https://github.com/sparolab/Commerge/blob/main/AGENTS.md): it installs Commerge with Gurobi or HiGHS, makes one SOLiD session per robot, selects and exchanges the scans, merges the maps, and checks the result.
-
-______________________________________________________________________
-
 ## :rainbow: Heterogeneous LiDARs with InLiER
 
 Three robots from three [HeLiPR](https://sites.google.com/view/heliprdataset) Roundabout sessions, each with its own LiDAR: Ouster (robot A, the map frame), Aeva (B) and Avia (C). With InLiER's verified keypoint inlier ratio as the affinity and `--registration pairs`, B lands 0.78 m and C 0.35 m from ground truth (0.10° / 0.03°) from about 5 % of the keyframes, exchanged as poses only (25–30 KB). Commands: **[tools/demo/inlier](tools/demo/inlier)**.
@@ -165,6 +147,24 @@ commerge robot_a robot_b --affinity affinity.npy --threshold T --min-area N --re
 Five demos split real data into two robots, move robot B into its own frame and let Commerge find it back, with maps drawn from each sensor's own points. Each sensor's GIF, commands and result: [4D radar](tools/demo/4dradar) · [radar](tools/demo/radar) · [sonar](tools/demo/sonar) · [thermal](tools/demo/thermal) · [camera](tools/demo/camera) · [three different LiDARs](tools/demo/inlier); how to pick `--threshold` / `--min-area`: **[tools/demo](tools/demo)**.
 
 <p align="center"><img src="https://raw.githubusercontent.com/sparolab/Commerge/main/assets/demos/any_sensor.gif" alt="Commerge on five sensors in turn: 4D radar (SOLiD, SNAIL-Radar), spinning radar (RadLoc, MulRan), imaging sonar (Sonar Context, Aracati 2017), thermal camera (AnyThermal, ViViD++ day vs night) and camera (MegaLoc, KITTI 00); each map is drawn from that sensor's own points, and the robots exchange a few keyframes and merge" width="95%" /></p>
+
+______________________________________________________________________
+
+## :bar_chart: Compare
+
+`commerge-compare` runs Commerge, its ablations and AutoMerge on the same sessions. On KITTI 00 split into two robots, Commerge sends **31 of 2,712 scans (4.6 MB)** and merges the maps within **0.35 m**; AutoMerge's region sends 156 scans and merges within 1.05 m. Details and the ablations: [docs/GUIDE.md](https://github.com/sparolab/Commerge/blob/main/docs/GUIDE.md#compare-commerge-compare).
+
+______________________________________________________________________
+
+## :robot: Run with your agent
+
+Open [Claude Code](https://claude.com/claude-code) or [Codex](https://openai.com/codex/) in an empty folder and paste:
+
+```text
+Clone https://github.com/sparolab/Commerge, read its AGENTS.md, and follow it to install Commerge and merge KITTI 00 split into two robots on this machine. Ask me what you need along the way.
+```
+
+The agent follows [`AGENTS.md`](https://github.com/sparolab/Commerge/blob/main/AGENTS.md): it installs Commerge with Gurobi or HiGHS, makes one SOLiD session per robot, selects and exchanges the scans, merges the maps, and checks the result.
 
 ______________________________________________________________________
 
