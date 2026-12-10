@@ -121,6 +121,8 @@ commerge $HOME/robot_a $HOME/robot_b --threshold 0.96 --min-area 2000 --out merg
 
 All outputs, options and the Python API: [docs/GUIDE.md](https://github.com/sparolab/Commerge/blob/main/docs/GUIDE.md).
 
+______________________________________________________________________
+
 ## :rainbow: Heterogeneous LiDARs with InLiER
 
 Three robots from three [HeLiPR](https://sites.google.com/view/heliprdataset) Roundabout sessions, each with its own LiDAR: Ouster (robot A, the map frame), Aeva (B) and Avia (C). With InLiER's verified keypoint inlier ratio as the affinity and `--registration pairs`, B lands 0.78 m and C 0.35 m from ground truth (0.10° / 0.03°) from about 5 % of the keyframes, exchanged as poses only (25–30 KB). Commands: **[tools/demo/inlier](tools/demo/inlier)**.
