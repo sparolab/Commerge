@@ -23,6 +23,7 @@ dependencies = ["numpy", "scipy>=1.9", "gtsam"]
 gurobi = ["gurobipy"]       # commerge.solver: gurobi (default, the paper's); needs a Gurobi licence
 highs = ["highspy"]         # commerge.solver: highs; the solve uses SciPy's bundled HiGHS (scipy.optimize.milp),
                             # highspy is only the standalone HiGHS for users who want it
+inlier = ["inlier>=1.2.1,<2", "pyyaml"]   # commergepp.inlier: InLiER++'s uplink (InLiER: github.com/LTU-RAI/InLiER)
 test = ["pytest"]
 
 [project.urls]
@@ -32,7 +33,7 @@ Paper = "https://arxiv.org/abs/2606.25386"
 
 [tool.setuptools]
 package-dir = { "" = "python" }
-packages = ["commergepp"]
+packages = ["commergepp", "commergepp.inlier"]
 
 [tool.setuptools.dynamic]
 version = { attr = "commergepp.__version__" }
