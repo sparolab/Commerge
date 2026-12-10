@@ -6,6 +6,7 @@ shown comes from the run.
     python tools/demo/make_gif.py <session A> <session B> --threshold 0.96 --min-area 2000 --out demo.gif
         [--affinity A_to_B.npy --affinity-label "affinity (my descriptor)" --label-a "robot A" --label-b "robot B"]
         [--registration pairs --policy all]
+        [--with <session C>:<C's T_a_b.txt>:"robot C" --color-b "#e67e22"]  # a robot already merged, drawn as it stands
 
 The maps are drawn from each keyframe's own sensor points: <session>/points/<k:06d>.npy ((N, 2+) in the keyframe's
 sensor frame: radar, sonar, camera depth...) when the folder exists, the LiDAR scans (Scans/) otherwise.
@@ -41,6 +42,9 @@ ap.add_argument("--affinity", type=Path, help="(Na, Nb) .npy instead of the SOLi
 ap.add_argument("--affinity-label", default=None)
 ap.add_argument("--label-a", default="robot A")
 ap.add_argument("--label-b", default="robot B")
+ap.add_argument("--color-b", default="", help="robot B's color, #rrggbb (default teal)")
+ap.add_argument("--with", dest="merged", action="append", default=[], metavar="SESSION:T_A_X.txt:LABEL",
+                help="a robot already merged into A's frame (commerge's T_a_b.txt), drawn as it stands, in teal")
 ap.add_argument("--intro", default="Two robots, two maps")
 ap.add_argument("--poses", default="auto", help="auto | optimized | odom")
 ap.add_argument("--registration", choices=("kiss", "pairs"), default="kiss")
@@ -161,6 +165,12 @@ def local_points(s, root, n, stride):
 
 ptsA = local_points(A, args.session_a, args.point_size, 2)
 ptsB = local_points(B, args.session_b, args.point_size, 2)
+COL_B = tuple(int(args.color_b[i:i + 2], 16) for i in (1, 3, 5)) if args.color_b else TEAL
+WITH = []  # robots already merged: (their poses in A's frame, their points, label)
+for spec in args.merged:
+    path, tfile, label = spec.split(":", 2)
+    S_ = Session.load(Path(path), args.poses)
+    WITH.append((np.einsum("ij,njk->nik", np.loadtxt(tfile), S_.poses), local_points(S_, path, args.point_size, 2), label))
 D = T_AB                                        # B's frame -> A's frame, from the exchanged scans
 span = np.ptp(A.positions[:, :2], axis=0)
 OFFSET = np.eye(4)
@@ -194,13 +204,14 @@ def world(s_poses, pts, M=np.eye(4)):
 
 # map view fit: everything that is ever shown
 allA, kfA = world(A.poses, ptsA)
-probe = [allA, world(B.poses, ptsB, b_transform(0))[0], world(B.poses, ptsB, b_transform(1))[0]]
+wWITH = [world(P_, pts_) for P_, pts_, _ in WITH]
+probe = [allA, *(w for w, _ in wWITH), world(B.poses, ptsB, b_transform(0))[0], world(B.poses, ptsB, b_transform(1))[0]]
 pr = np.concatenate(probe)[:, :2]
 lo, hi = np.percentile(pr, 0.5, axis=0), np.percentile(pr, 99.5, axis=0)
 CEN0 = (lo + hi) / 2
 SCALE0 = min((MW - 40) * SS / (hi[0] - lo[0]), (H - 110) * SS / (hi[1] - lo[1]))
 # merged view: the camera moves onto the merged map and zooms in while B slides over
-pm = np.concatenate([allA, world(B.poses, ptsB, b_transform(1))[0]])[:, :2]
+pm = np.concatenate([allA, *(w for w, _ in wWITH), world(B.poses, ptsB, b_transform(1))[0]])[:, :2]
 lo1, hi1 = np.percentile(pm, 0.5, axis=0), np.percentile(pm, 99.5, axis=0)
 CEN1 = (lo1 + hi1) / 2
 SCALE1 = min((MW - 40) * SS / (hi1[0] - lo1[0]), (H - 110) * SS / (hi1[1] - lo1[1]))
@@ -246,9 +257,10 @@ AW = W - AX0 - 26
 AH = min(int(AW * aff.shape[0] / aff.shape[1]), 230)  # room for the counts below
 lo_v = min(TH - 0.035, float(np.percentile(aff, 98)))  # show the structure below the threshold too
 norm = np.clip((aff - lo_v) / (1 - lo_v), 0, 1) ** 1.5
+if (aff > 0).mean() < 0.1:  # sparse (a retrieval's scores, 0 elsewhere): scale to the scored cells, so all show
+    norm = np.clip(aff / np.percentile(aff[aff > 0], 99), 0, 1) ** 0.6
 import matplotlib.cm as cm  # noqa: E402
 
-heat = (cm.magma(norm)[:, :, :3] * 255).astype(np.uint8)
 FULL = np.array([0, aff.shape[0], 0, aff.shape[1]], float)
 bb = np.array([min(b[0] for b in boxes), max(b[1] for b in boxes), min(b[2] for b in boxes), max(b[3] for b in boxes)], float)
 pad_a, pad_b = 0.35 * (bb[1] - bb[0]), 0.35 * (bb[3] - bb[2])
@@ -265,13 +277,18 @@ WIN = FULL.copy()
 
 
 _lab = Image.new("RGBA", (AH * SS, 14 * SS), (255, 255, 255, 0))
-ImageDraw.Draw(_lab).text((0, 0), "robot A keyframes  →", font=font(11, FR), fill=(110, 110, 110))
+ImageDraw.Draw(_lab).text((0, 0), f"{LAB_A.split(' · ')[0]} keyframes  →", font=font(11, FR), fill=(110, 110, 110))
 YLABEL = _lab.rotate(-90, expand=True)                  # reads top to bottom, along the rows
 
 
 def heat_view():
     a0, a1, b0, b1 = WIN.astype(int)
-    return Image.fromarray(heat[a0:max(a1, a0 + 2), b0:max(b1, b0 + 2)]).resize((AW * SS, AH * SS), Image.NEAREST)
+    n = norm[a0:max(a1, a0 + 2), b0:max(b1, b0 + 2)]
+    for ax, px in ((0, AH * SS), (1, AW * SS)):  # max-pool when shrinking: a sparse affinity keeps every cell it has
+        if n.shape[ax] > px:
+            n = np.maximum.reduceat(n, np.linspace(0, n.shape[ax], px, endpoint=False).astype(int), axis=ax)
+    heat = (cm.magma(n)[:, :, :3] * 255).astype(np.uint8)
+    return Image.fromarray(heat).resize((AW * SS, AH * SS), Image.NEAREST)
 
 
 def mat_xy(a, b):
@@ -303,7 +320,8 @@ for f in (ONLY or range(TOTAL)):
     set_view(ease(phase(f, "merge") * 1.15))
     wA, kA = allA, kfA
     wB, kB = world(B.poses, ptsB, Mb)
-    for w, k, base, S, SA in ((wA, kA, BLUE, setA, selA_all), (wB, kB, TEAL, setB, selB_all)):
+    for w, k, base, S, SA in ((wA, kA, BLUE, setA, selA_all), *((w_, k_, TEAL, set(), set()) for w_, k_ in wWITH),
+                              (wB, kB, COL_B, setB, selB_all)):
         chosen = np.isin(k, list(S))
         other = np.isin(k, list(SA)) & ~chosen
         col = np.tile(np.array(base, float), (len(w), 1))
@@ -320,7 +338,7 @@ for f in (ONLY or range(TOTAL)):
     pim = Image.fromarray(img.astype(np.uint8))
     d = ImageDraw.Draw(pim)
     # trajectories
-    for poses, M, col in ((A.poses, np.eye(4), BLUE), (B.poses, Mb, TEAL)):
+    for poses, M, col in ((A.poses, np.eye(4), BLUE), *((P_, np.eye(4), TEAL) for P_, _, _ in WITH), (B.poses, Mb, COL_B)):
         xy = uv(np.einsum("ij,njk->nik", M, poses)[:, :2, 3])
         d.line([tuple(p) for p in xy], fill=col, width=2 * SS)
     # selected keyframes pulse
@@ -347,7 +365,7 @@ for f in (ONLY or range(TOTAL)):
     pim.paste(heat_view(), (AX0 * SS, AY0 * SS))
     d.rectangle([AX0 * SS, AY0 * SS, (AX0 + AW) * SS, (AY0 + AH) * SS], outline=(200, 200, 200), width=SS)
     d.text((AX0 * SS, (AY0 - 26) * SS), AFF_LABEL, font=font(12, FR), fill=(110, 110, 110))
-    d.text((AX0 * SS, (AY0 + AH + 6) * SS), "robot B keyframes  →", font=font(11, FR), fill=(110, 110, 110))
+    d.text((AX0 * SS, (AY0 + AH + 6) * SS), f"{LAB_B.split(' · ')[0]} keyframes  →", font=font(11, FR), fill=(110, 110, 110))
     pim.paste(YLABEL, ((AX0 - 18) * SS, AY0 * SS), YLABEL)
     if f >= STARTS["regions"]:
         u = ease(phase(f, "regions"))
@@ -408,9 +426,10 @@ for f in (ONLY or range(TOTAL)):
         d.text((AX0 * SS, 16 * SS), args.intro, font=font(17), fill=INK)
         d.text((AX0 * SS, 40 * SS), f"which {UNIT} should they exchange?", font=font(12, FR), fill=(100, 100, 100))
     # legend + counter on the map
-    d.text((18 * SS, 14 * SS), "● " + LAB_A, font=font(13), fill=BLUE)
-    xb = 18 * SS + d.textlength("● " + LAB_A, font=font(13)) + 22 * SS
-    d.text((xb, 14 * SS), "● " + LAB_B, font=font(13), fill=TEAL)
+    xb = 18 * SS
+    for lab, col in ((LAB_A, BLUE), *((l_, TEAL) for _, _, l_ in WITH), (LAB_B, COL_B)):
+        d.text((xb, 14 * SS), "● " + lab, font=font(13), fill=col)
+        xb += d.textlength("● " + lab, font=font(13)) + 22 * SS
     if args.sensor:  # sensor badge, top right of the map panel
         fb = font(13)
         tw = d.textlength(args.sensor, font=fb)
