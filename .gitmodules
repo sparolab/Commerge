@@ -16,3 +16,6 @@
 [submodule "tools/demo/thermal/thirdparty/BridgeMultiSpectralDepth"]
 	path = tools/demo/thermal/thirdparty/BridgeMultiSpectralDepth
 	url = https://github.com/castacks/BridgeMultiSpectralDepth.git
+[submodule "tools/demo/inlier/thirdparty/InLiER"]
+	path = tools/demo/inlier/thirdparty/InLiER
+	url = https://github.com/LTU-RAI/InLiER.git

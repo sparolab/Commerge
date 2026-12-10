@@ -157,13 +157,15 @@ Five demos split real data into two robots, move robot B into its own frame and 
 
 <p align="center"><img src="https://raw.githubusercontent.com/sparolab/Commerge/main/assets/demos/any_sensor.gif" alt="Commerge on five sensors in turn: 4D radar (SOLiD, SNAIL-Radar), spinning radar (RadLoc, MulRan), imaging sonar (Sonar Context, Aracati 2017), thermal camera (AnyThermal, ViViD++ day vs night) and camera (MegaLoc, KITTI 00); each map is drawn from that sensor's own points, and the robots exchange a few keyframes and merge" width="95%" /></p>
 
-Each sensor on its own, with its GIF, commands and result: [4D radar](tools/demo/4dradar) · [radar](tools/demo/radar) · [sonar](tools/demo/sonar) · [thermal](tools/demo/thermal) · [camera](tools/demo/camera).
+Each sensor on its own, with its GIF, commands and result: [4D radar](tools/demo/4dradar) · [radar](tools/demo/radar) · [sonar](tools/demo/sonar) · [thermal](tools/demo/thermal) · [camera](tools/demo/camera) · [three different LiDARs](tools/demo/inlier).
 
 ______________________________________________________________________
 
 ## :warning: Limitation: heterogeneous LiDARs
 
 Commerge selects scans from the affinity of the two robots' descriptors. With the same LiDAR on both robots, SOLiD gives an affinity whose overlapping regions stand out. With different LiDARs (a spinning Ouster and a Livox Avia with a 70° field of view, for instance), SOLiD describes the same place differently and step (A) finds hundreds of regions with no structure. A descriptor made for heterogeneous LiDARs, such as [HeLiOS](https://github.com/minwoo0611/HeLiOS) or [InLiER](https://github.com/LTU-RAI/InLiER), passed with `--affinity` (and `--enhance`), brings the right region back; registering the few scans exchanged across such different fields of view is still unreliable (`--registration grid` is experimental). Contributions are welcome.
+
+**[2026-12-10]** [InLiER](https://github.com/LTU-RAI/InLiER) is now supported in the demos: **[tools/demo/inlier](tools/demo/inlier)** merges an Aeva's and an Avia's map into an Ouster's (HeLiPR Roundabout, three sessions) from InLiER's inlier ratio with `--registration pairs`: B's keyframes land 0.78 m and C's 0.35 m from ground truth, from about 5 % of the keyframes.
 
 ______________________________________________________________________
 

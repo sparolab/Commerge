@@ -1,6 +1,6 @@
 # Demos: any sensor, any descriptor
 
-Commerge only needs one place descriptor per keyframe and the keyframe poses. Each demo here splits real data into two robots, moves robot B into its own frame (yaw 60°, (30, −20, 0) m), computes the affinity with that sensor's own place-recognition method, and lets Commerge select the keyframes to exchange and merge the maps (`--registration pairs`: from the selected pairs' positions, no point clouds needed).
+Commerge only needs one place descriptor per keyframe and the keyframe poses. Each demo here splits real data into two robots, moves robot B into its own frame (yaw 60°, (30, −20, 0) m; inlier: three sessions, each robot in its own frame), computes the affinity with that sensor's own place-recognition method, and lets Commerge select the keyframes to exchange and merge the maps (`--registration pairs`: from the selected pairs' positions, no point clouds needed).
 
 | Folder | Sensor | Descriptor (submodule) | Data |
 | --- | --- | --- | --- |
@@ -9,6 +9,7 @@ Commerge only needs one place descriptor per keyframe and the keyframe poses. Ea
 | [sonar](sonar) | imaging sonar | Sonar Context (`sonar/thirdparty/sonar_context`) | Aracati 2017 |
 | [thermal](thermal) | thermal camera | AnyThermal (`thermal/thirdparty/AnyThermal`) | ViViD++ campus, day vs night |
 | [camera](camera) | camera | MegaLoc (`torch.hub`) | KITTI 00 |
+| [inlier](inlier) | three different LiDARs | InLiER (`inlier/thirdparty/InLiER`) | HeLiPR Roundabout, three sessions |
 
 ## Guide
 
@@ -26,7 +27,7 @@ commerge robot_a robot_b --affinity affinity.npy --threshold T --min-area N --re
 
 ## Results
 
-Each demo splits real data into two robots, moves robot B into its own frame (**yaw 60°, (30, −20, 0) m**) and lets Commerge find it back; every map is drawn from that sensor's own points (radar detections, sonar returns, stereo or thermal depth), no LiDAR:
+Each demo splits real data into two robots, moves robot B into its own frame (**yaw 60°, (30, −20, 0) m**) and lets Commerge find it back; every map is drawn from that sensor's own points (radar detections, sonar returns, stereo or thermal depth). The inlier demo merges three HeLiPR sessions instead, each robot in its own ground-truth frame, B and C into A:
 
 | Sensor | Descriptor | Data | Keyframes exchanged | Rotation error | B's keyframes off | Demo |
 | --- | --- | --- | ---: | ---: | ---: | --- |
@@ -35,6 +36,7 @@ Each demo splits real data into two robots, moves robot B into its own frame (**
 | Imaging sonar | [Sonar Context](https://github.com/sparolab/sonar_context) | Aracati 2017 | 4.5 % | 3.0° | 1.33 m | [sonar](sonar) |
 | Thermal camera | [AnyThermal](https://github.com/castacks/AnyThermal) | ViViD++ campus, day vs night | 2.1 % | 0.16° | 1.09 m | [thermal](thermal) |
 | Camera | [MegaLoc](https://github.com/gmberton/MegaLoc) | KITTI 00 | 2.1 % | 0.22° | 1.90 m | [camera](camera) |
+| LiDARs (Ouster, Aeva, Avia) | [InLiER](https://github.com/LTU-RAI/InLiER) | HeLiPR Roundabout, three sessions | 5.1 % / 4.0 % | 0.10° / 0.03° | 0.78 m / 0.35 m | [inlier](inlier) |
 
 Keyframes exchanged: the share of both robots' keyframes; with `--registration pairs` only their poses travel (a few KB). Rotation and position errors are against each dataset's ground truth.
 
