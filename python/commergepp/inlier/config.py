@@ -85,6 +85,7 @@ def load(path: Union[str, Path], sensor: Optional[str] = None) -> InlierServerCo
     r = float(min(ic.inlier.r_max, ic.inlier.xy_max)) if r is None else float(r)
     if vc.inlier_dist is None:
         vc.inlier_dist = float(ic.inlier.cell_size)
-    if min(vc.inlier_dist, vc.threshold) <= 0 or r <= 0:
-        raise ValueError(f"{p}: commergepp.verify needs inlier_dist, threshold > 0; inlierpp.descriptor.r > 0")
+    if min(vc.inlier_dist, vc.threshold, 1.0 if vc.fit_dist is None else vc.fit_dist) <= 0 or r <= 0:
+        raise ValueError(f"{p}: commergepp.verify needs inlier_dist, threshold (and fit_dist) > 0; "
+                         f"inlierpp.descriptor.r > 0")
     return InlierServerConfig(CommergeppConfig(select, jc, vc, cc, bc), ic, bits, incremental, r)
