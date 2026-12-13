@@ -65,6 +65,8 @@ class Server(OnlineMerger):
         self._verify_points = self._verify if self.centres else ic.verify
         r = self.vc.inlier_dist
         self._refine = dict(fit=r, gates=(2 * r, 4 * r / 3, r), near=r) if self.centres else {}
+        if self.vc.fit_dist is not None:                # the fit's radius (commerge.fit's share) on its own
+            self._refine["fit"] = self.vc.fit_dist
         # affinity ratio's verify: one InLiER cell on residual-coded keypoints, verify.inlier_dist on bin centres
         self._verify_ratio = (replace(ic.verify, inlier_dist_thresh=float(ic.inlier.cell_size)) if self.bits
                               else self._verify)

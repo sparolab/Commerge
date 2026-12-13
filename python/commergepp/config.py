@@ -26,6 +26,8 @@ class JoinConfig:
 class CrossVerifyConfig:
     inlier_dist: Optional[float] = None  # m: the host's verification radius (None: the host's default)
     threshold: float = 0.30             # select all only: a verified match's score for a hypothesis
+    fit_dist: Optional[float] = None    # m: the radius of a registration's fit (commerge.fit's share) and its
+                                        # inlier pairs (None: the host's -- InLiER++: 0.5, inlier_dist at 0 bits)
 
 
 @dataclass
