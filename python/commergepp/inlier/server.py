@@ -6,6 +6,7 @@ registers a region's submaps with InLiER plus :func:`refine`.  The server half o
 from __future__ import annotations
 
 import math
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from typing import Dict, List, Sequence, Tuple
 
@@ -18,6 +19,11 @@ from commergepp.merger import OnlineMerger, Pair, Robot
 from commergepp.inlier.config import InlierServerConfig
 from commergepp.inlier.protocol import keypoints, parse
 from commergepp.inlier.register import FIT, RATIO_RADIUS, REACH_SLACK, Tracks, mutual_ratio, refine, submap
+
+#: threads scoring one keyframe's ``affinity: ratio`` candidates at once (InLiER's verify and SciPy's KD-tree
+#: queries release the GIL; each verify keeps its own OpenMP threads, so a score does not change); 1: one after
+#: another.  Read when a :class:`Server` is made; the host sets it (as :data:`commergepp.selection.threads`)
+workers = 1
 
 __all__ = ["Server", "Side"]
 
@@ -72,6 +78,7 @@ class Server(OnlineMerger):
                               else self._verify)
         # (robot, keyframe, tokens, uncoded B, coded B, residuals B), as stage1's: coded is stage1's count
         self.sent: List[Tuple[str, int, int, int, int, int]] = []
+        self._pool = ThreadPoolExecutor(workers, thread_name_prefix="ratio") if workers > 1 else None
 
     # ---------------------------------------------------------------- feeding it
 
@@ -179,8 +186,10 @@ class Server(OnlineMerger):
             beam = side.db.beam_score(tok, sl.ids, topk=self.cc.beam_topk, verbose=False)
         ids, scores = beam.ids, beam.scores
         if self.cc.affinity == "ratio":
-            scores = [self._ratio(tok, kp, q, (side, j), shift, self._verify_ratio)
-                      for j, shift in zip(ids, beam.best_shifts)]
+            def one(js):
+                return self._ratio(tok, kp, q, (side, js[0]), js[1], self._verify_ratio)
+            jobs = list(zip(ids, beam.best_shifts))
+            scores = list(self._pool.map(one, jobs)) if self._pool else [one(js) for js in jobs]
         at = {k: i for i, k in enumerate(side.keys)}
         for k, sc in zip(ids, scores):
             out[at[k]] = sc
