@@ -84,6 +84,7 @@ class BackendConfig:
     loop_trans: float = 0.2
     cross_rot: float = 0.03             # a cross match, rad per axis; PCM's consistency gate too
     cross_trans: float = 2.0            # m
+    factorization: str = "cholesky"     # iSAM2's: cholesky | qr (squares no condition number: long, lossy chains)
 
 
 @dataclass

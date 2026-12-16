@@ -91,7 +91,9 @@ class MultiGraph:
 
     def __init__(self, cfg: Optional[BackendConfig] = None, ref: float = 0.0, reference: str = "a") -> None:
         cfg = cfg if cfg is not None else BackendConfig()
-        self.isam = gtsam.ISAM2(gtsam.ISAM2Params())
+        p = gtsam.ISAM2Params()
+        p.setFactorization(cfg.factorization.upper())   # QR: Cholesky squares the condition number, long lossy chains go indeterminate
+        self.isam = gtsam.ISAM2(p)
         self._odom = (cfg.odom_rot, cfg.odom_trans)            # per m travelled
         self._loop = _robust(cfg.loop_rot, cfg.loop_trans)
         self._cross_sigmas, self._ref = (cfg.cross_rot, cfg.cross_trans), ref
