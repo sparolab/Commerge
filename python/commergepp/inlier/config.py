@@ -79,6 +79,8 @@ def load(path: Union[str, Path], sensor: Optional[str] = None) -> InlierServerCo
     bc = BackendConfig(**sub("commergepp", "backend"))
     if min(bc.odom_rot, bc.odom_trans, bc.loop_rot, bc.loop_trans, bc.cross_rot, bc.cross_trans) <= 0:
         raise ValueError(f"{p}: commergepp.backend needs every sigma > 0")
+    if bc.factorization not in ("cholesky", "qr"):
+        raise ValueError(f"{p}: commergepp.backend.factorization must be cholesky or qr")
 
     ic = resolve(deep_merge(yaml.safe_load(INLIER_DEFAULT_PATH.read_text()), sub("inlierpp", "inlier")), mode="deploy")
     r = sub("inlierpp", "descriptor").get("r")
